@@ -1,14 +1,16 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { motion } from 'framer-motion';
 import Button from '@/components/Button';
 import { Laptop } from '@/lib/types';
 import { formatPrice } from '@/lib/utils';
-import laptopsData from '@/data/laptops.json';
+import laptopsDataRaw from '@/data/laptops.json';
 
-export default function ComparePage() {
+const laptopsData = laptopsDataRaw as Laptop[];
+
+function ComparePageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [laptops, setLaptops] = useState<Laptop[]>([]);
@@ -195,5 +197,17 @@ export default function ComparePage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function ComparePage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-900 dark:to-gray-800 flex items-center justify-center">
+        <div className="text-lg text-gray-600 dark:text-gray-400">Loading comparison...</div>
+      </div>
+    }>
+      <ComparePageContent />
+    </Suspense>
   );
 }
